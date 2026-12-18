@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "283320943306",
+    "project_id": "kancingo",
+    "storage_bucket": "kancingo.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:283320943306:android:b37e1629af1a8ffe24ea33",
+        "android_client_info": {
+          "package_name": "com.kancingo.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCFaweLztE-DBLX680IkkBzStaBWUt8yFQ"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

@@ -1,0 +1,15 @@
+<resources>
+    <string name="app_name">Kancingo</string>
+    <string name="title_kancingo_auth">Kancingo — Autentikasi</string>
+    <string name="label_backend_url">Backend Base URL: %1$s</string>
+    <string name="hint_email">Email</string>
+    <string name="hint_password">Password</string>
+    <string name="action_login">Login</string>
+    <string name="action_register">Registrasi</string>
+    <string name="label_signed_in_session">Sesi Aktif</string>
+    <string name="label_user_email">Email: %1$s</string>
+    <string name="label_firebase_uid">Firebase UID: %1$s</string>
+    <string name="action_check_id_token">Cek Ketersediaan ID Token</string>
+    <string name="action_test_backend_me">Verifikasi Backend (/api/v1/users/me)</string>
+    <string name="action_logout">Logout</string>
+</resources>
