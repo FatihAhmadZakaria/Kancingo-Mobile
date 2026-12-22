@@ -3,10 +3,6 @@ package com.kancingo.app.ui.auth
 import com.kancingo.app.auth.AuthRepositoryImpl
 import com.kancingo.app.auth.AuthUser
 import com.kancingo.app.auth.FakeFirebaseAuthDataSource
-import com.kancingo.app.data.remote.BackendResult
-import com.kancingo.app.data.remote.BackendUserRepository
-import com.kancingo.app.data.remote.PolicyLimitsDto
-import com.kancingo.app.data.remote.UserMeDto
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -17,16 +13,11 @@ import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
-
-private class FakeBackendUserRepository(
-    var nextResult: BackendResult,
-) : BackendUserRepository {
-    override suspend fun fetchCurrentUserProfile(): BackendResult = nextResult
-}
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class AuthViewModelTest {
@@ -45,60 +36,101 @@ class AuthViewModelTest {
 
     @Test
     fun `restores existing Firebase session on app startup`() = runTest {
-        val existingUser = AuthUser(uid = "uid_persisted", email = "persisted@kancingo.test", isEmailVerified = true)
+        val existingUser = AuthUser(
+            uid = "uid_persisted",
+            email = "persisted@kancingo.test",
+            isEmailVerified = true,
+            displayName = "Persisted User",
+        )
         val authRepo = AuthRepositoryImpl(FakeFirebaseAuthDataSource(initialUser = existingUser))
-        val backendRepo = FakeBackendUserRepository(BackendResult.Unauthenticated("unused"))
 
-        val vm = AuthViewModel(authRepo, backendRepo)
+        val vm = AuthViewModel(authRepo)
         advanceUntilIdle()
 
         val state = vm.uiState.value
         assertFalse(state.isCheckingSession)
         assertTrue(state.isAuthenticated)
         assertEquals("uid_persisted", state.firebaseUid)
+        assertEquals("Persisted User", state.user?.resolvedDisplayName)
     }
 
     @Test
-    fun `login token check does not expose raw token and logout clears state`() = runTest {
-        val secretToken = "eyJhbGciOiJSUzI1NiJ9.super_secret_token_payload.sig"
-        val dataSource = FakeFirebaseAuthDataSource().apply { nextToken = secretToken }
-        val authRepo = AuthRepositoryImpl(dataSource)
-        val backendRepo = FakeBackendUserRepository(
-            BackendResult.Success(
-                user = UserMeDto(
-                    id = "uuid-1",
-                    firebaseUid = "uid_logged_in_1",
-                    createdAt = "2026-12-17T00:00:00Z",
-                    updatedAt = "2026-12-17T00:00:00Z",
-                    policyLimits = PolicyLimitsDto(30, 15, 5, 10, 30),
-                ),
-                message = "OK",
-            ),
+    fun `mode toggle clears validation errors and register validates matching 8+ char passwords`() = runTest {
+        val authRepo = AuthRepositoryImpl(FakeFirebaseAuthDataSource())
+        val vm = AuthViewModel(authRepo)
+        advanceUntilIdle()
+
+        assertEquals(AuthMode.LOGIN, vm.uiState.value.mode)
+
+        vm.toggleMode()
+        assertEquals(AuthMode.REGISTER, vm.uiState.value.mode)
+
+        vm.submitForm(
+            fullName = "",
+            email = "invalid-email",
+            password = "short",
+            confirmPassword = "mismatch",
         )
+        assertNotNull(vm.uiState.value.fullNameError)
+        assertNotNull(vm.uiState.value.emailError)
+        assertNotNull(vm.uiState.value.passwordError)
+        assertNotNull(vm.uiState.value.confirmPasswordError)
+        assertFalse(vm.uiState.value.isAuthenticated)
 
-        val vm = AuthViewModel(authRepo, backendRepo)
+        // Switching mode clears field errors
+        vm.toggleMode()
+        assertEquals(AuthMode.LOGIN, vm.uiState.value.mode)
+        assertNull(vm.uiState.value.fullNameError)
+        assertNull(vm.uiState.value.emailError)
+        assertNull(vm.uiState.value.passwordError)
+        assertNull(vm.uiState.value.confirmPasswordError)
+
+        // Switch back to Register and submit valid details
+        vm.toggleMode()
+        vm.submitForm(
+            fullName = "Ayu Lestari",
+            email = "ayu@kancingo.test",
+            password = "password123",
+            confirmPassword = "password123",
+        )
         advanceUntilIdle()
 
-        vm.login("user@kancingo.test", "secret123")
-        advanceUntilIdle()
         assertTrue(vm.uiState.value.isAuthenticated)
-        assertEquals("uid_logged_in_1", vm.uiState.value.firebaseUid)
+        assertEquals("Ayu Lestari", vm.uiState.value.user?.displayName)
+        assertEquals("Email & Password", vm.uiState.value.user?.providerDisplayName)
+    }
 
-        vm.checkIdTokenAvailability()
+    @Test
+    fun `google sign in and password reset update state cleanly`() = runTest {
+        val dataSource = FakeFirebaseAuthDataSource()
+        val authRepo = AuthRepositoryImpl(dataSource)
+        val vm = AuthViewModel(authRepo)
         advanceUntilIdle()
-        val tokenMsg = vm.uiState.value.tokenStatusMessage.orEmpty()
-        assertTrue(tokenMsg.contains("berhasil diperoleh"))
-        assertFalse(tokenMsg.contains(secretToken))
 
-        vm.verifyBackendConnection()
+        var resetCallbackSuccess: Boolean? = null
+        vm.sendPasswordReset("member@kancingo.test") { success, _ ->
+            resetCallbackSuccess = success
+        }
         advanceUntilIdle()
-        assertTrue(vm.uiState.value.backendStatusMessage.orEmpty().contains("HTTP 200 OK"))
+
+        assertEquals(true, resetCallbackSuccess)
+        assertTrue(vm.uiState.value.successMessage.orEmpty().contains("member@kancingo.test"))
+
+        assertTrue(vm.onGoogleSignInStarted())
+        assertFalse(vm.onGoogleSignInStarted()) // prevents repeated submission while loading
+        vm.onGoogleSignInCancelled()
+        assertFalse(vm.uiState.value.isLoading)
+
+        assertTrue(vm.onGoogleSignInStarted())
+        vm.signInWithGoogleIdToken("google-id-token-xyz")
+        advanceUntilIdle()
+
+        assertTrue(vm.uiState.value.isAuthenticated)
+        assertEquals("Google", vm.uiState.value.user?.providerDisplayName)
 
         vm.logout()
         advanceUntilIdle()
         assertFalse(vm.uiState.value.isAuthenticated)
-        assertNull(vm.uiState.value.firebaseUid)
-        assertNull(vm.uiState.value.tokenStatusMessage)
-        assertNull(vm.uiState.value.backendStatusMessage)
+        assertNull(vm.uiState.value.user)
     }
 }

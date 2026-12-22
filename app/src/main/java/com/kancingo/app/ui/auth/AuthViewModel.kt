@@ -4,8 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.kancingo.app.auth.AuthRepository
 import com.kancingo.app.auth.AuthResult
-import com.kancingo.app.data.remote.BackendResult
-import com.kancingo.app.data.remote.BackendUserRepository
+import com.kancingo.app.auth.AuthValidator
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -14,7 +13,6 @@ import kotlinx.coroutines.launch
 
 class AuthViewModel(
     private val authRepository: AuthRepository,
-    private val backendUserRepository: BackendUserRepository,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(
@@ -33,81 +31,300 @@ class AuthViewModel(
         viewModelScope.launch {
             authRepository.observeAuthState().collect { currentUser ->
                 _uiState.update { state ->
-                    if (currentUser == null) {
-                        state.copy(
-                            isCheckingSession = false,
-                            user = null,
-                            tokenStatusMessage = null,
-                            backendStatusMessage = null,
-                        )
-                    } else {
-                        state.copy(
-                            isCheckingSession = false,
-                            user = currentUser,
-                        )
-                    }
+                    state.copy(
+                        isCheckingSession = false,
+                        user = currentUser,
+                    )
                 }
             }
         }
     }
 
-    fun register(email: String, password: String) {
-        viewModelScope.launch {
-            _uiState.update {
-                it.copy(
-                    isLoading = true,
-                    errorMessage = null,
-                    statusMessage = null,
-                )
-            }
-            when (val result = authRepository.register(email, password)) {
-                is AuthResult.Success -> _uiState.update {
-                    it.copy(
-                        isLoading = false,
-                        isCheckingSession = false,
-                        user = result.data,
-                        statusMessage = "Registrasi berhasil.",
-                        errorMessage = null,
-                    )
-                }
+    fun toggleMode() {
+        val nextMode = when (_uiState.value.mode) {
+            AuthMode.LOGIN -> AuthMode.REGISTER
+            AuthMode.REGISTER -> AuthMode.LOGIN
+        }
+        setMode(nextMode)
+    }
 
-                is AuthResult.Error -> _uiState.update {
-                    it.copy(
-                        isLoading = false,
-                        errorMessage = result.message,
-                        statusMessage = null,
-                    )
-                }
-            }
+    fun setMode(targetMode: AuthMode) {
+        if (_uiState.value.isLoading || (_uiState.value.mode == targetMode)) return
+        _uiState.update { state ->
+            state.copy(
+                mode = targetMode,
+                fullNameError = null,
+                emailError = null,
+                passwordError = null,
+                confirmPasswordError = null,
+                errorMessage = null,
+                successMessage = null,
+            )
+        }
+    }
+
+    fun clearFullNameError() {
+        if (_uiState.value.fullNameError != null) {
+            _uiState.update { it.copy(fullNameError = null) }
+        }
+    }
+
+    fun clearEmailError() {
+        if (_uiState.value.emailError != null) {
+            _uiState.update { it.copy(emailError = null) }
+        }
+    }
+
+    fun clearPasswordError() {
+        if (_uiState.value.passwordError != null) {
+            _uiState.update { it.copy(passwordError = null) }
+        }
+    }
+
+    fun clearConfirmPasswordError() {
+        if (_uiState.value.confirmPasswordError != null) {
+            _uiState.update { it.copy(confirmPasswordError = null) }
+        }
+    }
+
+    fun submitForm(
+        fullName: String,
+        email: String,
+        password: String,
+        confirmPassword: String,
+    ) {
+        if (_uiState.value.isLoading) return
+        when (_uiState.value.mode) {
+            AuthMode.LOGIN -> login(email = email, password = password)
+            AuthMode.REGISTER -> register(
+                fullName = fullName,
+                email = email,
+                password = password,
+                confirmPassword = confirmPassword,
+            )
         }
     }
 
     fun login(email: String, password: String) {
+        if (_uiState.value.isLoading) return
+
+        val emailError = AuthValidator.validateEmail(email)
+        val passwordError = AuthValidator.validatePassword(password)
+        if (emailError != null || passwordError != null) {
+            _uiState.update {
+                it.copy(
+                    emailError = emailError,
+                    passwordError = passwordError,
+                    errorMessage = null,
+                    successMessage = null,
+                )
+            }
+            return
+        }
+
         viewModelScope.launch {
             _uiState.update {
                 it.copy(
-                    isLoading = true,
+                    busyAction = AuthBusyAction.EMAIL_SUBMIT,
+                    fullNameError = null,
+                    emailError = null,
+                    passwordError = null,
+                    confirmPasswordError = null,
                     errorMessage = null,
-                    statusMessage = null,
+                    successMessage = null,
                 )
             }
             when (val result = authRepository.login(email, password)) {
                 is AuthResult.Success -> _uiState.update {
                     it.copy(
-                        isLoading = false,
+                        busyAction = null,
                         isCheckingSession = false,
                         user = result.data,
-                        statusMessage = "Login berhasil.",
                         errorMessage = null,
                     )
                 }
 
                 is AuthResult.Error -> _uiState.update {
                     it.copy(
-                        isLoading = false,
+                        busyAction = null,
                         errorMessage = result.message,
-                        statusMessage = null,
                     )
+                }
+            }
+        }
+    }
+
+    fun register(
+        fullName: String,
+        email: String,
+        password: String,
+        confirmPassword: String,
+    ) {
+        if (_uiState.value.isLoading) return
+
+        val nameError = AuthValidator.validateFullName(fullName)
+        val emailError = AuthValidator.validateEmail(email)
+        val passwordError = AuthValidator.validatePassword(password)
+        val confirmError = AuthValidator.validateConfirmPassword(password, confirmPassword)
+
+        if (nameError != null || emailError != null || passwordError != null || confirmError != null) {
+            _uiState.update {
+                it.copy(
+                    fullNameError = nameError,
+                    emailError = emailError,
+                    passwordError = passwordError,
+                    confirmPasswordError = confirmError,
+                    errorMessage = null,
+                    successMessage = null,
+                )
+            }
+            return
+        }
+
+        viewModelScope.launch {
+            _uiState.update {
+                it.copy(
+                    busyAction = AuthBusyAction.EMAIL_SUBMIT,
+                    fullNameError = null,
+                    emailError = null,
+                    passwordError = null,
+                    confirmPasswordError = null,
+                    errorMessage = null,
+                    successMessage = null,
+                )
+            }
+            when (val result = authRepository.registerWithProfile(fullName, email, password)) {
+                is AuthResult.Success -> _uiState.update {
+                    it.copy(
+                        busyAction = null,
+                        isCheckingSession = false,
+                        user = result.data,
+                        errorMessage = null,
+                    )
+                }
+
+                is AuthResult.Error -> _uiState.update {
+                    it.copy(
+                        busyAction = null,
+                        errorMessage = result.message,
+                    )
+                }
+            }
+        }
+    }
+
+    fun onGoogleSignInStarted(): Boolean {
+        if (_uiState.value.isLoading) return false
+        _uiState.update {
+            it.copy(
+                busyAction = AuthBusyAction.GOOGLE_SIGN_IN,
+                fullNameError = null,
+                emailError = null,
+                passwordError = null,
+                confirmPasswordError = null,
+                errorMessage = null,
+                successMessage = null,
+            )
+        }
+        return true
+    }
+
+    fun onGoogleSignInCancelled() {
+        _uiState.update {
+            it.copy(busyAction = null)
+        }
+    }
+
+    fun onGoogleSignInFailed(message: String) {
+        _uiState.update {
+            it.copy(
+                busyAction = null,
+                errorMessage = message,
+                successMessage = null,
+            )
+        }
+    }
+
+    fun signInWithGoogleIdToken(googleIdToken: String) {
+        viewModelScope.launch {
+            _uiState.update {
+                it.copy(
+                    busyAction = AuthBusyAction.GOOGLE_SIGN_IN,
+                    errorMessage = null,
+                    successMessage = null,
+                )
+            }
+            when (val result = authRepository.signInWithGoogle(googleIdToken)) {
+                is AuthResult.Success -> _uiState.update {
+                    it.copy(
+                        busyAction = null,
+                        isCheckingSession = false,
+                        user = result.data,
+                        errorMessage = null,
+                    )
+                }
+
+                is AuthResult.Error -> _uiState.update {
+                    it.copy(
+                        busyAction = null,
+                        errorMessage = result.message,
+                    )
+                }
+            }
+        }
+    }
+
+    fun sendPasswordReset(
+        email: String,
+        onResult: ((success: Boolean, errorMessage: String?) -> Unit)? = null,
+    ) {
+        if (_uiState.value.isLoading) return
+
+        val emailValidationError = AuthValidator.validateEmail(email)
+        if (emailValidationError != null) {
+            if (onResult != null) {
+                onResult(false, emailValidationError)
+            } else {
+                _uiState.update {
+                    it.copy(
+                        emailError = emailValidationError,
+                        errorMessage = null,
+                        successMessage = null,
+                    )
+                }
+            }
+            return
+        }
+
+        val cleanEmail = email.trim()
+        viewModelScope.launch {
+            _uiState.update {
+                it.copy(
+                    busyAction = AuthBusyAction.PASSWORD_RESET,
+                    errorMessage = null,
+                    successMessage = null,
+                )
+            }
+            when (val result = authRepository.sendPasswordResetEmail(cleanEmail)) {
+                is AuthResult.Success -> {
+                    _uiState.update {
+                        it.copy(
+                            busyAction = null,
+                            errorMessage = null,
+                            successMessage = "Password reset link sent to $cleanEmail. Please check your inbox.",
+                        )
+                    }
+                    onResult?.invoke(true, null)
+                }
+
+                is AuthResult.Error -> {
+                    _uiState.update {
+                        it.copy(
+                            busyAction = null,
+                            errorMessage = if (onResult == null) result.message else null,
+                        )
+                    }
+                    onResult?.invoke(false, result.message)
                 }
             }
         }
@@ -117,79 +334,12 @@ class AuthViewModel(
         authRepository.logout()
         _uiState.update {
             it.copy(
-                isLoading = false,
+                busyAction = null,
                 isCheckingSession = false,
                 user = null,
                 errorMessage = null,
-                statusMessage = "Anda telah keluar dari akun.",
-                tokenStatusMessage = null,
-                backendStatusMessage = null,
+                successMessage = null,
             )
-        }
-    }
-
-    fun checkIdTokenAvailability() {
-        viewModelScope.launch {
-            _uiState.update {
-                it.copy(isLoading = true, errorMessage = null)
-            }
-            when (val result = authRepository.getIdToken(forceRefresh = false)) {
-                is AuthResult.Success -> _uiState.update {
-                    it.copy(
-                        isLoading = false,
-                        // Never expose or log the raw Firebase ID Token
-                        tokenStatusMessage = "Firebase ID Token berhasil diperoleh (disembunyikan demi keamanan).",
-                    )
-                }
-
-                is AuthResult.Error -> _uiState.update {
-                    it.copy(
-                        isLoading = false,
-                        tokenStatusMessage = "Gagal memperoleh ID Token: ${result.message}",
-                    )
-                }
-            }
-        }
-    }
-
-    fun verifyBackendConnection() {
-        viewModelScope.launch {
-            _uiState.update {
-                it.copy(
-                    isLoading = true,
-                    errorMessage = null,
-                    backendStatusMessage = "Menghubungi /api/v1/users/me...",
-                )
-            }
-            val message = when (val result = backendUserRepository.fetchCurrentUserProfile()) {
-                is BackendResult.Success ->
-                    "HTTP 200 OK — UID terverifikasi backend: ${result.user.firebaseUid} " +
-                        "(maks. persetujuan: ${result.user.policyLimits.maxApprovedMinutes} menit)"
-
-                is BackendResult.Unauthenticated ->
-                    "Belum terautentikasi: ${result.message}"
-
-                is BackendResult.Unauthorized ->
-                    "HTTP 401 Unauthorized (${result.errorCode ?: "UNAUTHORIZED"}): ${result.message}"
-
-                is BackendResult.Forbidden ->
-                    "HTTP 403 Forbidden (${result.errorCode ?: "FORBIDDEN"}): ${result.message}"
-
-                is BackendResult.ServiceUnavailable ->
-                    "HTTP 503 Service Unavailable (${result.errorCode ?: "SERVICE_UNAVAILABLE"}): ${result.message}"
-
-                is BackendResult.HttpError ->
-                    "HTTP ${result.statusCode} (${result.errorCode ?: "HTTP_ERROR"}): ${result.message}"
-
-                is BackendResult.NetworkError ->
-                    "Gagal koneksi jaringan: ${result.message}"
-            }
-            _uiState.update {
-                it.copy(
-                    isLoading = false,
-                    backendStatusMessage = message,
-                )
-            }
         }
     }
 }

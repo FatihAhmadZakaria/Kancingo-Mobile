@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<merge xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <ImageView
+        android:id="@+id/ivBrandLogo"
+        android:layout_width="32dp"
+        android:layout_height="32dp"
+        android:contentDescription="@string/cd_capybara_logo"
+        android:src="@drawable/ic_capybara_logo" />
+
+    <TextView
+        android:id="@+id/tvBrandWordmark"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="10dp"
+        android:fontFamily="sans-serif-medium"
+        android:letterSpacing="0.02"
+        android:text="@string/app_name"
+        android:textColor="@color/kancingo_earth_brown"
+        android:textSize="20sp" />
+
+</merge>

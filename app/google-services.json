@@ -12,7 +12,20 @@
           "package_name": "com.kancingo.app"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "283320943306-j7drkcnur9tjlc888peo5coo4rbcalmj.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.kancingo.app",
+            "certificate_hash": "d4b3ba0cb718aa5d0b37e6a6ba14472ade420226"
+          }
+        },
+        {
+          "client_id": "283320943306-r1lktqr43ovjntst5v1lapto0g5ibiio.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
           "current_key": "AIzaSyCFaweLztE-DBLX680IkkBzStaBWUt8yFQ"
@@ -20,7 +33,12 @@
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "283320943306-r1lktqr43ovjntst5v1lapto0g5ibiio.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
         }
       }
     }

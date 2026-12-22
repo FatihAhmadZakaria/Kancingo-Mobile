@@ -11,6 +11,10 @@ val releaseBackendBaseUrl: String =
     (project.findProperty("KANCINGO_RELEASE_BASE_URL") as String?)
         ?: "https://api.kancingo.example.com/"
 
+val googleWebClientId: String =
+    (project.findProperty("KANCINGO_GOOGLE_WEB_CLIENT_ID") as String?)
+        ?: ""
+
 android {
     namespace = "com.kancingo.app"
     compileSdk {
@@ -23,6 +27,8 @@ android {
         targetSdk = 37
         versionCode = 1
         versionName = "1.0"
+
+        buildConfigField("String", "GOOGLE_WEB_CLIENT_ID", "\"$googleWebClientId\"")
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -69,6 +75,10 @@ dependencies {
     implementation(platform("com.google.firebase:firebase-bom:35.3.0"))
     implementation("com.google.firebase:firebase-analytics")
     implementation("com.google.firebase:firebase-auth")
+
+    implementation(libs.androidx.credentials)
+    implementation(libs.androidx.credentials.play.services.auth)
+    implementation(libs.googleid)
 
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)

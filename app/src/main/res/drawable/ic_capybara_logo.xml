@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="32dp"
+    android:height="32dp"
+    android:viewportWidth="32"
+    android:viewportHeight="32">
+    <!-- Subtle warm rounded badge -->
+    <path
+        android:fillColor="@color/kancingo_earth_brown_subtle"
+        android:pathData="M9,1.5L23,1.5A7.5,7.5 0,0 1,30.5 9L30.5,23A7.5,7.5 0,0 1,23 30.5L9,30.5A7.5,7.5 0,0 1,1.5 23L1.5,9A7.5,7.5 0,0 1,9 1.5z"
+        android:strokeWidth="1"
+        android:strokeColor="@color/kancingo_earth_brown_badge_stroke" />
+
+    <!-- Subtle Sage Green calm leaf resting above the head -->
+    <path
+        android:fillColor="@color/kancingo_sage_green"
+        android:pathData="M14.8,9.8C14.8,6.9 17.6,5.4 20.0,6.1C19.3,8.5 17.2,10.0 14.8,9.8Z" />
+
+    <!-- Minimalist geometric capybara profile silhouette -->
+    <path
+        android:fillColor="@color/kancingo_warm_white"
+        android:pathData="M7.6,24.2L7.6,16.8C7.6,13.0 10.3,10.6 14.4,10.6L21.0,10.9C23.5,11.0 25.2,12.6 25.2,15.1L25.2,17.3C25.2,19.5 23.6,21.0 21.1,21.0L16.4,21.0L14.8,24.2Z"
+        android:strokeWidth="1.75"
+        android:strokeColor="@color/kancingo_earth_brown"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+
+    <!-- Small rounded capybara ear -->
+    <path
+        android:fillColor="@color/kancingo_earth_brown_subtle"
+        android:pathData="M9.7,12.0C8.4,10.4 9.7,8.4 11.6,9.5"
+        android:strokeWidth="1.65"
+        android:strokeColor="@color/kancingo_earth_brown"
+        android:strokeLineCap="round" />
+
+    <!-- Calm closed eye arc -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M14.2,14.8C14.9,14.3 15.8,14.3 16.5,14.8"
+        android:strokeWidth="1.55"
+        android:strokeColor="@color/kancingo_earth_brown"
+        android:strokeLineCap="round" />
+
+    <!-- Minimalist snout nostril accent -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M22.0,13.9L22.7,13.9"
+        android:strokeWidth="1.75"
+        android:strokeColor="@color/kancingo_earth_brown"
+        android:strokeLineCap="round" />
+
+    <!-- Subtle calm snout contour -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M21.4,18.2C22.3,18.2 23.0,17.8 23.5,17.2"
+        android:strokeWidth="1.35"
+        android:strokeColor="@color/kancingo_earth_brown"
+        android:strokeLineCap="round" />
+</vector>

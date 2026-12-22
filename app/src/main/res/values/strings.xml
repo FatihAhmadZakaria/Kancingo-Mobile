@@ -1,15 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Kancingo</string>
-    <string name="title_kancingo_auth">Kancingo — Autentikasi</string>
-    <string name="label_backend_url">Backend Base URL: %1$s</string>
-    <string name="hint_email">Email</string>
+    <string name="cd_capybara_logo">Kancingo capybara logo</string>
+
+    <!-- Login Mode -->
+    <string name="auth_login_heading">Welcome back</string>
+    <string name="auth_login_subtitle">Sign in to continue your calm, intentional digital routine.</string>
+    <string name="auth_action_login">Login</string>
+    <string name="auth_action_forgot_password">Forgot Password</string>
+    <string name="auth_switch_to_register_prompt">Don\'t have an account? </string>
+    <string name="auth_switch_to_register_action">Register</string>
+
+    <!-- Register Mode -->
+    <string name="auth_register_heading">Create Account</string>
+    <string name="auth_register_subtitle">Begin building calmer, more mindful screen habits.</string>
+    <string name="auth_action_register">Register</string>
+    <string name="auth_switch_to_login_prompt">Already have an account? </string>
+    <string name="auth_switch_to_login_action">Login</string>
+
+    <!-- Form Inputs & Common -->
+    <string name="hint_full_name">Full name</string>
+    <string name="hint_email">Email address</string>
     <string name="hint_password">Password</string>
-    <string name="action_login">Login</string>
-    <string name="action_register">Registrasi</string>
-    <string name="label_signed_in_session">Sesi Aktif</string>
-    <string name="label_user_email">Email: %1$s</string>
-    <string name="label_firebase_uid">Firebase UID: %1$s</string>
-    <string name="action_check_id_token">Cek Ketersediaan ID Token</string>
-    <string name="action_test_backend_me">Verifikasi Backend (/api/v1/users/me)</string>
+    <string name="hint_confirm_password">Confirm password</string>
+    <string name="auth_divider_or">OR</string>
+    <string name="auth_action_continue_google">Continue with Google</string>
+
+    <!-- Password Reset Dialog -->
+    <string name="reset_password_title">Reset password</string>
+    <string name="reset_password_description">Enter the email address associated with your account and we\'ll send you a password reset link.</string>
+    <string name="reset_password_send">Send Reset Link</string>
+    <string name="reset_password_cancel">Cancel</string>
+
+    <!-- Temporary Home Screen -->
+    <string name="home_session_badge">Authenticated Session</string>
+    <string name="home_welcome_title">Welcome, %1$s</string>
+    <string name="home_welcome_fallback_name">Friend</string>
+    <string name="home_subtitle">Your Kancingo account is connected and ready for upcoming digital wellbeing features.</string>
+    <string name="home_label_email">Email</string>
+    <string name="home_label_provider">Authentication provider</string>
+    <string name="home_value_unavailable">Not available</string>
     <string name="action_logout">Logout</string>
 </resources>

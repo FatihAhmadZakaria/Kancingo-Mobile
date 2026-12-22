@@ -6,8 +6,11 @@ interface AuthRepository {
     fun getCurrentUser(): AuthUser?
     fun getFirebaseUid(): String?
     fun observeAuthState(): Flow<AuthUser?>
-    suspend fun register(email: String, password: String): AuthResult<AuthUser>
+    suspend fun register(email: String, password: String, fullName: String = ""): AuthResult<AuthUser>
+    suspend fun registerWithProfile(fullName: String, email: String, password: String): AuthResult<AuthUser>
     suspend fun login(email: String, password: String): AuthResult<AuthUser>
+    suspend fun signInWithGoogle(googleIdToken: String): AuthResult<AuthUser>
+    suspend fun sendPasswordResetEmail(email: String): AuthResult<Unit>
     fun logout()
     suspend fun getIdToken(forceRefresh: Boolean = false): AuthResult<String>
 }
@@ -22,15 +25,32 @@ class AuthRepositoryImpl(
 
     override fun observeAuthState(): Flow<AuthUser?> = dataSource.observeAuthState()
 
-    override suspend fun register(email: String, password: String): AuthResult<AuthUser> {
+    override suspend fun register(
+        email: String,
+        password: String,
+        fullName: String,
+    ): AuthResult<AuthUser> {
         val cleanEmail = email.trim()
+        val cleanName = fullName.trim()
         validateCredentials(cleanEmail, password)?.let { return it }
 
         return try {
-            AuthResult.Success(dataSource.register(cleanEmail, password))
+            AuthResult.Success(dataSource.register(cleanEmail, password, cleanName))
         } catch (t: Throwable) {
             AuthErrorMapper.map(t)
         }
+    }
+
+    override suspend fun registerWithProfile(
+        fullName: String,
+        email: String,
+        password: String,
+    ): AuthResult<AuthUser> {
+        val cleanName = fullName.trim()
+        AuthValidator.validateFullName(cleanName)?.let { message ->
+            return AuthResult.Error(code = "INVALID_NAME", message = message)
+        }
+        return register(email = email, password = password, fullName = cleanName)
     }
 
     override suspend fun login(email: String, password: String): AuthResult<AuthUser> {
@@ -44,6 +64,33 @@ class AuthRepositoryImpl(
         }
     }
 
+    override suspend fun signInWithGoogle(googleIdToken: String): AuthResult<AuthUser> {
+        if (googleIdToken.isBlank()) {
+            return AuthResult.Error(
+                code = "INVALID_GOOGLE_TOKEN",
+                message = "Google authentication token was not received. Please try again.",
+            )
+        }
+        return try {
+            AuthResult.Success(dataSource.signInWithGoogle(googleIdToken))
+        } catch (t: Throwable) {
+            AuthErrorMapper.map(t)
+        }
+    }
+
+    override suspend fun sendPasswordResetEmail(email: String): AuthResult<Unit> {
+        val cleanEmail = email.trim()
+        AuthValidator.validateEmail(cleanEmail)?.let { message ->
+            return AuthResult.Error(code = "INVALID_EMAIL", message = message)
+        }
+        return try {
+            dataSource.sendPasswordResetEmail(cleanEmail)
+            AuthResult.Success(Unit)
+        } catch (t: Throwable) {
+            AuthErrorMapper.map(t)
+        }
+    }
+
     override fun logout() {
         dataSource.logout()
     }
@@ -52,7 +99,7 @@ class AuthRepositoryImpl(
         if (dataSource.getCurrentUser() == null) {
             return AuthResult.Error(
                 code = "UNAUTHENTICATED",
-                message = "Pengguna belum login.",
+                message = "User is not signed in.",
             )
         }
         return try {
@@ -60,7 +107,7 @@ class AuthRepositoryImpl(
             if (token.isBlank()) {
                 AuthResult.Error(
                     code = "EMPTY_TOKEN",
-                    message = "Firebase ID Token tidak tersedia.",
+                    message = "Firebase ID Token is unavailable.",
                 )
             } else {
                 AuthResult.Success(token)
@@ -71,24 +118,12 @@ class AuthRepositoryImpl(
     }
 
     private fun validateCredentials(email: String, password: String): AuthResult.Error? {
-        if (email.isBlank() || !EMAIL_REGEX.matches(email)) {
-            return AuthResult.Error(
-                code = "INVALID_EMAIL",
-                message = "Format email tidak valid.",
-            )
+        AuthValidator.validateEmail(email)?.let { message ->
+            return AuthResult.Error(code = "INVALID_EMAIL", message = message)
         }
-        if (password.length < MIN_PASSWORD_LENGTH) {
-            return AuthResult.Error(
-                code = "WEAK_PASSWORD",
-                message = "Password minimal $MIN_PASSWORD_LENGTH karakter.",
-            )
+        AuthValidator.validatePassword(password)?.let { message ->
+            return AuthResult.Error(code = "WEAK_PASSWORD", message = message)
         }
         return null
-    }
-
-    companion object {
-        private const val MIN_PASSWORD_LENGTH = 6
-        private val EMAIL_REGEX =
-            Regex("^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$")
     }
 }

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="screen_horizontal_padding">24dp</dimen>
+    <dimen name="screen_vertical_padding">28dp</dimen>
+    <dimen name="corner_radius_control">14dp</dimen>
+    <dimen name="corner_radius_card">18dp</dimen>
+    <dimen name="corner_radius_banner">12dp</dimen>
+    <dimen name="button_height">54dp</dimen>
+    <dimen name="field_spacing">14dp</dimen>
+</resources>

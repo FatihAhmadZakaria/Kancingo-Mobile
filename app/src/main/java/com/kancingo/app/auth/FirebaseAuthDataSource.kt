@@ -2,6 +2,8 @@ package com.kancingo.app.auth
 
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.FirebaseUser
+import com.google.firebase.auth.GoogleAuthProvider
+import com.google.firebase.auth.UserProfileChangeRequest
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
@@ -10,8 +12,10 @@ import kotlinx.coroutines.tasks.await
 interface FirebaseAuthDataSource {
     fun getCurrentUser(): AuthUser?
     fun observeAuthState(): Flow<AuthUser?>
-    suspend fun register(email: String, password: String): AuthUser
+    suspend fun register(email: String, password: String, fullName: String = ""): AuthUser
     suspend fun login(email: String, password: String): AuthUser
+    suspend fun signInWithGoogle(googleIdToken: String): AuthUser
+    suspend fun sendPasswordResetEmail(email: String)
     fun logout()
     suspend fun getIdToken(forceRefresh: Boolean = false): String
 }
@@ -36,16 +40,38 @@ class FirebaseAuthDataSourceImpl(
         }
     }
 
-    override suspend fun register(email: String, password: String): AuthUser {
+    override suspend fun register(email: String, password: String, fullName: String): AuthUser {
         val result = firebaseAuth.createUserWithEmailAndPassword(email, password).await()
-        val user = result.user ?: throw IllegalStateException("Pengguna gagal dibuat di Firebase.")
-        return user.toAuthUser()
+        val user = result.user ?: throw IllegalStateException("Unable to create user account in Firebase.")
+        val trimmedName = fullName.trim()
+        if (trimmedName.isNotEmpty()) {
+            val profileUpdates = UserProfileChangeRequest.Builder()
+                .setDisplayName(trimmedName)
+                .build()
+            user.updateProfile(profileUpdates).await()
+        }
+        val refreshedUser = firebaseAuth.currentUser ?: user
+        return refreshedUser.toAuthUser(
+            fallbackDisplayName = trimmedName.ifEmpty { null },
+            fallbackProviderId = AuthUser.PROVIDER_PASSWORD,
+        )
     }
 
     override suspend fun login(email: String, password: String): AuthUser {
         val result = firebaseAuth.signInWithEmailAndPassword(email, password).await()
-        val user = result.user ?: throw IllegalStateException("Gagal memperoleh sesi pengguna.")
-        return user.toAuthUser()
+        val user = result.user ?: throw IllegalStateException("Unable to retrieve authenticated user session.")
+        return user.toAuthUser(fallbackProviderId = AuthUser.PROVIDER_PASSWORD)
+    }
+
+    override suspend fun signInWithGoogle(googleIdToken: String): AuthUser {
+        val credential = GoogleAuthProvider.getCredential(googleIdToken, null)
+        val result = firebaseAuth.signInWithCredential(credential).await()
+        val user = result.user ?: throw IllegalStateException("Unable to complete Google Sign-In with Firebase.")
+        return user.toAuthUser(fallbackProviderId = AuthUser.PROVIDER_GOOGLE)
+    }
+
+    override suspend fun sendPasswordResetEmail(email: String) {
+        firebaseAuth.sendPasswordResetEmail(email).await()
     }
 
     override fun logout() {
@@ -54,15 +80,34 @@ class FirebaseAuthDataSourceImpl(
 
     override suspend fun getIdToken(forceRefresh: Boolean): String {
         val user = firebaseAuth.currentUser
-            ?: throw IllegalStateException("Pengguna belum login.")
+            ?: throw IllegalStateException("User is not signed in.")
         val tokenResult = user.getIdToken(forceRefresh).await()
         return tokenResult.token
-            ?: throw IllegalStateException("Firebase ID Token tidak tersedia.")
+            ?: throw IllegalStateException("Firebase ID Token is unavailable.")
     }
 
-    private fun FirebaseUser.toAuthUser(): AuthUser = AuthUser(
-        uid = uid,
-        email = email,
-        isEmailVerified = isEmailVerified,
-    )
+    private fun FirebaseUser.toAuthUser(
+        fallbackDisplayName: String? = null,
+        fallbackProviderId: String = AuthUser.PROVIDER_PASSWORD,
+    ): AuthUser {
+        val resolvedProvider = providerData
+            .map { it.providerId }
+            .firstOrNull { it.isNotBlank() && it != "firebase" }
+            ?: fallbackProviderId
+
+        val resolvedName = displayName?.takeIf { it.isNotBlank() }
+            ?: providerData.firstOrNull { !it.displayName.isNullOrBlank() }?.displayName
+            ?: fallbackDisplayName
+
+        val resolvedEmail = email?.takeIf { it.isNotBlank() }
+            ?: providerData.firstOrNull { !it.email.isNullOrBlank() }?.email
+
+        return AuthUser(
+            uid = uid,
+            email = resolvedEmail,
+            isEmailVerified = isEmailVerified,
+            displayName = resolvedName,
+            providerId = resolvedProvider,
+        )
+    }
 }
