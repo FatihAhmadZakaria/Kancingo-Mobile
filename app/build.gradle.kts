@@ -1,19 +1,43 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
+    alias(libs.plugins.kotlin.compose)
     id("com.google.gms.google-services")
 }
 
-val debugBackendBaseUrl: String =
-    (project.findProperty("KANCINGO_DEBUG_BASE_URL") as String?)
-        ?: "http://10.0.2.2:8000/"
+val localProps = Properties().apply {
+    val file = rootProject.file("local.properties")
+    if (file.isFile) {
+        file.inputStream().use { load(it) }
+    }
+}
 
-val releaseBackendBaseUrl: String =
-    (project.findProperty("KANCINGO_RELEASE_BASE_URL") as String?)
-        ?: "https://api.kancingo.example.com/"
+fun resolveConfigProperty(key: String, defaultValue: String): String {
+    val fromGradle = (project.findProperty(key) as String?)?.trim()
+    if (!fromGradle.isNullOrEmpty()) return fromGradle
+    val fromLocal = localProps.getProperty(key)?.trim()
+    if (!fromLocal.isNullOrEmpty()) return fromLocal
+    return defaultValue
+}
 
-val googleWebClientId: String =
-    (project.findProperty("KANCINGO_GOOGLE_WEB_CLIENT_ID") as String?)
-        ?: ""
+// Physical device local testing:
+// - Option 1 (USB, recommended): run `adb reverse tcp:8000 tcp:8000` and keep default http://127.0.0.1:8000/
+// - Option 2 (Wi-Fi LAN): set KANCINGO_DEBUG_BASE_URL=http://<LAPTOP_LAN_IP>:8000/ in local.properties
+val debugBackendBaseUrl: String = resolveConfigProperty(
+    key = "KANCINGO_DEBUG_BASE_URL",
+    defaultValue = "http://127.0.0.1:8000/",
+)
+
+val releaseBackendBaseUrl: String = resolveConfigProperty(
+    key = "KANCINGO_RELEASE_BASE_URL",
+    defaultValue = "https://api.kancingo.example.com/",
+)
+
+val googleWebClientId: String = resolveConfigProperty(
+    key = "KANCINGO_GOOGLE_WEB_CLIENT_ID",
+    defaultValue = "",
+)
 
 android {
     namespace = "com.kancingo.app"
@@ -35,7 +59,7 @@ android {
 
     buildFeatures {
         buildConfig = true
-        viewBinding = true
+        compose = true
     }
 
     buildTypes {
@@ -58,12 +82,20 @@ android {
 }
 
 dependencies {
-    implementation(libs.androidx.appcompat)
     implementation(libs.androidx.core.ktx)
-    implementation(libs.androidx.activity.ktx)
+    implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.lifecycle.runtime.ktx)
+    implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(libs.androidx.lifecycle.viewmodel.ktx)
-    implementation(libs.material)
+
+    implementation(platform(libs.androidx.compose.bom))
+    implementation(libs.androidx.compose.ui)
+    implementation(libs.androidx.compose.ui.graphics)
+    implementation(libs.androidx.compose.ui.tooling.preview)
+    implementation(libs.androidx.compose.material3)
+    implementation(libs.androidx.compose.material.icons.extended)
+    debugImplementation(platform(libs.androidx.compose.bom))
+    debugImplementation(libs.androidx.compose.ui.tooling)
 
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.kotlinx.coroutines.play.services)

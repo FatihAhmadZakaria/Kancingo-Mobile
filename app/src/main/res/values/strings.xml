@@ -32,13 +32,98 @@
     <string name="reset_password_send">Send Reset Link</string>
     <string name="reset_password_cancel">Cancel</string>
 
-    <!-- Temporary Home Screen -->
-    <string name="home_session_badge">Authenticated Session</string>
-    <string name="home_welcome_title">Welcome, %1$s</string>
-    <string name="home_welcome_fallback_name">Friend</string>
-    <string name="home_subtitle">Your Kancingo account is connected and ready for upcoming digital wellbeing features.</string>
+    <!-- Home Dashboard Header & Greetings -->
+    <string name="greeting_morning">Selamat pagi,</string>
+    <string name="greeting_afternoon">Selamat siang,</string>
+    <string name="greeting_evening">Selamat sore,</string>
+    <string name="greeting_night">Selamat malam,</string>
+    <string name="cd_user_avatar">Buka Pengaturan Akun</string>
+
+    <!-- Hero Card — Capybara Mood -->
+    <string name="cd_hero_landscape">Ilustrasi pegunungan dan danau Kancingo</string>
+    <string name="cd_hero_capybara">Maskot Capy Kancingo</string>
+    <string name="mood_happy_title">Capy sedang bahagia</string>
+    <string name="mood_happy_message">Fokusmu terjaga hari ini!</string>
+    <string name="mood_thinking_title">Capy sedang berpikir</string>
+    <string name="mood_thinking_message">Sisa waktu harianmu mulai menipis, yuk jaga ritmemu.</string>
+    <string name="mood_concerned_title">Capy sedang khawatir</string>
+    <string name="mood_concerned_message">Batas penggunaan harianmu sudah tercapai. Istirahat sejenak, ya.</string>
+    <string name="mood_proud_title">Capy sangat bangga</string>
+    <string name="mood_proud_message">Target fokusmu tercapai! Pertahankan kebiasaan baik ini.</string>
+    <string name="mood_unavailable_title">Capy siap menemani</string>
+    <string name="mood_unavailable_message">Mood Capy akan aktif setelah data penggunaan harian tersedia.</string>
+
+    <!-- Protection Status Card -->
+    <string name="protection_status_active">Protection Active</string>
+    <string name="protection_status_policy_synced">Kebijakan Perlindungan</string>
+    <string name="protection_status_loading_label">Memeriksa kebijakan…</string>
+    <string name="protection_status_loading_title">Sinkronisasi Kebijakan</string>
+    <string name="protection_status_loading_subtitle">Menghubungkan dengan server Kancingo…</string>
+    <string name="protection_status_error_label">Sinkronisasi Gagal</string>
+    <string name="protection_status_error_title">Kebijakan Belum Tersedia</string>
+    <string name="protection_status_unavailable_label">Status Perlindungan</string>
+    <string name="protection_status_unavailable_title">Belum Terhubung</string>
+    <string name="protection_status_unavailable_subtitle">Ketuk Coba Lagi untuk mengambil kebijakan akunmu.</string>
+    <string name="protection_mode_policy_minutes">Maks. %1$d menit / izin</string>
+    <string name="protection_apps_count_format">%1$d aplikasi dalam perlindungan</string>
+    <string name="protection_policy_detail_format">Kuota %1$d/jam · %2$d/hari · App Locker belum aktif</string>
+    <string name="cd_open_locker">Buka App Locker</string>
+
+    <!-- Time Bank Card -->
+    <string name="time_bank_section_title">Time Bank</string>
+    <string name="time_bank_remaining_label">Sisa waktu hari ini</string>
+    <string name="time_bank_unit_minutes">menit</string>
+    <string name="time_bank_used_of_total">%1$d dari %2$d menit terpakai</string>
+    <string name="time_bank_unavailable_value">--</string>
+    <string name="time_bank_unavailable_message">Time Bank belum tersedia. Sisa waktu harian akan tampil setelah pelacakan aktif.</string>
+    <string name="time_bank_unavailable_with_policy">Time Bank belum aktif · Batas izin server: maks. %1$d menit</string>
+    <string name="time_bank_loading_message">Memuat informasi Time Bank…</string>
+    <string name="time_bank_error_message">Data server belum tersedia. Ketuk Coba Lagi pada kartu kebijakan di atas.</string>
+
+    <!-- Quick Actions -->
+    <string name="quick_actions_title">Akses cepat</string>
+    <string name="quick_action_app_locker_title">App Locker</string>
+    <string name="quick_action_app_locker_desc">Kelola aplikasi</string>
+    <string name="quick_action_ai_request_title">AI Request</string>
+    <string name="quick_action_ai_request_desc">Ajukan akses</string>
+
+    <!-- Bottom Navigation -->
+    <string name="nav_home">Home</string>
+    <string name="nav_locker">Locker</string>
+    <string name="nav_stats">Statistik</string>
+    <string name="nav_settings">Pengaturan</string>
+
+    <!-- Placeholder Destinations -->
+    <string name="placeholder_badge_coming_soon">Segera Hadir</string>
+    <string name="placeholder_locker_title">App Locker</string>
+    <string name="placeholder_locker_subtitle">Pilih dan kunci aplikasi yang mengganggu fokusmu dengan kebijakan perlindungan Kancingo.</string>
+    <string name="placeholder_locker_policy_note">Kebijakan servermu sudah siap: maks. persetujuan %1$d menit (%2$d permintaan/jam, %3$d/hari).</string>
+    <string name="placeholder_stats_title">Statistik &amp; Time Bank</string>
+    <string name="placeholder_stats_subtitle">Ringkasan waktu layar harian, progres Time Bank, dan histori mood Capy akan tampil di halaman ini.</string>
+    <string name="placeholder_ai_request_title">AI Request</string>
+    <string name="placeholder_ai_request_subtitle">Ajukan tambahan waktu akses sementara dengan evaluasi AI yang tenang dan terukur sesuai batas kebijakan akunmu.</string>
+    <string name="placeholder_ai_request_policy_note">Batas pengajuan aktif dari server: hingga %1$d menit diminta, maks. %2$d menit disetujui per permintaan.</string>
+    <string name="placeholder_back_to_dashboard">Kembali ke Home</string>
+    <string name="cd_navigate_back">Kembali</string>
+
+    <!-- Settings / Account Tab -->
+    <string name="settings_title">Pengaturan</string>
+    <string name="settings_subtitle">Kelola akun, informasi sesi, dan sinkronisasi kebijakan Kancingo.</string>
+    <string name="home_session_badge">Sesi Terautentikasi</string>
+    <string name="home_welcome_title">Halo, %1$s</string>
+    <string name="home_welcome_fallback_name">Teman Kancingo</string>
+    <string name="home_subtitle">Akun Kancingo kamu terhubung dan siap untuk fitur digital wellbeing berikutnya.</string>
     <string name="home_label_email">Email</string>
-    <string name="home_label_provider">Authentication provider</string>
-    <string name="home_value_unavailable">Not available</string>
-    <string name="action_logout">Logout</string>
+    <string name="home_label_provider">Penyedia Autentikasi</string>
+    <string name="home_label_policy_limits">Kebijakan Server (/api/v1/users/me)</string>
+    <string name="home_policy_limits_summary">Maks. disetujui: %1$d menit (pengajuan hingga %2$d menit)\nKuota permintaan: %3$d/jam, %4$d/hari\nRetensi bukti: %5$d hari</string>
+    <string name="home_value_unavailable">Tidak tersedia</string>
+    <string name="action_logout">Keluar</string>
+
+    <!-- Backend Sync -->
+    <string name="backend_sync_loading_title">Menghubungkan ke Kancingo</string>
+    <string name="backend_sync_loading_message">Menyinkronkan akun dan kebijakan perlindungan dengan server…</string>
+    <string name="backend_sync_error_title">Gagal menjangkau server</string>
+    <string name="backend_sync_error_fallback">Autentikasi Firebase berhasil, tetapi server Kancingo belum dapat dijangkau. Silakan coba lagi.</string>
+    <string name="backend_sync_action_retry">Coba Lagi</string>
 </resources>

@@ -1,31 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Kancingo Brand Palette -->
+    <!-- Colors referenced by themes.xml and vector drawables -->
     <color name="kancingo_warm_white">#FAF9F6</color>
+    <color name="kancingo_forest_green">#344E43</color>
     <color name="kancingo_earth_brown">#8B6B4F</color>
-    <color name="kancingo_earth_brown_dark">#73563E</color>
-    <color name="kancingo_earth_brown_disabled">#D6C9BC</color>
     <color name="kancingo_earth_brown_subtle">#F2ECE6</color>
     <color name="kancingo_earth_brown_badge_stroke">#DFD1C3</color>
     <color name="kancingo_sage_green">#A8B5A2</color>
-    <color name="kancingo_sage_green_surface">#EFF3ED</color>
     <color name="kancingo_sage_green_text">#465640</color>
-
-    <!-- Warm Neutral Supporting Palette -->
-    <color name="kancingo_surface">#FFFFFF</color>
-    <color name="kancingo_surface_subtle">#F3EFE9</color>
-    <color name="kancingo_text_primary">#2B2520</color>
-    <color name="kancingo_text_secondary">#6F665E</color>
-    <color name="kancingo_text_hint">#9E948B</color>
-    <color name="kancingo_border">#E3DDD4</color>
-    <color name="kancingo_border_hover">#C8BFB4</color>
-    <color name="kancingo_ripple">#188B6B4F</color>
-
-    <!-- Feedback Palette -->
+    <color name="kancingo_dashboard_text_primary">#263B34</color>
+    <color name="kancingo_dashboard_text_secondary">#526B59</color>
+    <color name="kancingo_on_forest_primary">#FFFFFF</color>
     <color name="kancingo_error">#B65649</color>
-    <color name="kancingo_error_surface">#FBF1EF</color>
-    <color name="kancingo_error_border">#E6C3BE</color>
-
-    <color name="black">#FF000000</color>
-    <color name="white">#FFFFFFFF</color>
 </resources>

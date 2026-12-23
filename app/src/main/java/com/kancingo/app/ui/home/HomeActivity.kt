@@ -2,92 +2,62 @@ package com.kancingo.app.ui.home
 
 import android.content.Context
 import android.content.Intent
+import android.graphics.Color
 import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
-import androidx.appcompat.app.AppCompatActivity
-import androidx.core.view.ViewCompat
-import androidx.core.view.WindowInsetsCompat
-import androidx.core.view.isVisible
-import androidx.core.view.updatePadding
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.lifecycleScope
-import androidx.lifecycle.repeatOnLifecycle
-import com.kancingo.app.R
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.kancingo.app.auth.GoogleCredentialHelper
-import com.kancingo.app.databinding.ActivityHomeBinding
 import com.kancingo.app.ui.auth.MainActivity
-import kotlinx.coroutines.launch
+import com.kancingo.app.ui.theme.KancingoTheme
 
-class HomeActivity : AppCompatActivity() {
+class HomeActivity : ComponentActivity() {
 
-    private lateinit var binding: ActivityHomeBinding
     private val viewModel: HomeViewModel by viewModels { HomeViewModelFactory() }
-
     private var hasNavigatedToAuth: Boolean = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        binding = ActivityHomeBinding.inflate(layoutInflater)
-        setContentView(binding.root)
+        enableEdgeToEdge(
+            statusBarStyle = SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT),
+            navigationBarStyle = SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT),
+        )
 
-        applySystemBarInsets()
-        setupListeners()
-        observeUiState()
-    }
+        setContent {
+            KancingoTheme {
+                val state by viewModel.uiState.collectAsStateWithLifecycle()
 
-    private fun applySystemBarInsets() {
-        val basePaddingHorizontal = resources.getDimensionPixelSize(R.dimen.screen_horizontal_padding)
-        val basePaddingVertical = resources.getDimensionPixelSize(R.dimen.screen_vertical_padding)
-
-        ViewCompat.setOnApplyWindowInsetsListener(binding.homeRootFrame) { _, windowInsets ->
-            val insets = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars())
-            binding.homeContentRoot.updatePadding(
-                left = basePaddingHorizontal + insets.left,
-                top = basePaddingVertical + insets.top,
-                right = basePaddingHorizontal + insets.right,
-                bottom = basePaddingVertical + insets.bottom,
-            )
-            windowInsets
-        }
-    }
-
-    private fun setupListeners() {
-        binding.btnLogout.setOnClickListener {
-            viewModel.logout {
-                GoogleCredentialHelper.clearCredentialSession(applicationContext)
-            }
-        }
-    }
-
-    private fun observeUiState() {
-        lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.STARTED) {
-                viewModel.uiState.collect { state ->
+                LaunchedEffect(state.isSignedOut) {
                     if (state.isSignedOut) {
                         navigateToAuthentication()
-                        return@collect
-                    }
-
-                    val user = state.user
-                    if (user != null) {
-                        val displayName = user.resolvedDisplayName
-                            ?: getString(R.string.home_welcome_fallback_name)
-                        binding.tvWelcomeUser.text = getString(R.string.home_welcome_title, displayName)
-                        binding.tvHomeEmail.text = user.email
-                            ?: getString(R.string.home_value_unavailable)
-                        binding.tvHomeProvider.text = user.providerDisplayName
-                    }
-
-                    binding.btnLogout.isEnabled = !state.isLoggingOut
-                    binding.logoutProgress.isVisible = state.isLoggingOut
-                    binding.btnLogout.text = if (state.isLoggingOut) {
-                        ""
-                    } else {
-                        getString(R.string.action_logout)
                     }
                 }
+
+                HomeScreen(
+                    state = state,
+                    onSelectTab = viewModel::selectTab,
+                    onOpenAiRequest = {
+                        startActivity(AiRequestPlaceholderActivity.createIntent(this))
+                    },
+                    onRetryBackendSync = viewModel::retryBackendSync,
+                    onLogoutClick = {
+                        viewModel.logout {
+                            GoogleCredentialHelper.clearCredentialSession(applicationContext)
+                        }
+                    },
+                )
             }
         }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        viewModel.refreshGreeting()
     }
 
     private fun navigateToAuthentication() {

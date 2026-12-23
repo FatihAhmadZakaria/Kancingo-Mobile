@@ -1,8 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <network-security-config>
-    <base-config cleartextTrafficPermitted="false" />
-    <!-- Allow cleartext HTTP only for Android Emulator host machine during debug builds -->
-    <domain-config cleartextTrafficPermitted="true">
-        <domain includeSubdomains="false">10.0.2.2</domain>
-    </domain-config>
+    <!-- Debug-only config: permits local HTTP testing on a physical device via USB adb reverse (127.0.0.1)
+         or same-Wi-Fi laptop LAN IP (e.g. 192.168.x.x). Release builds do NOT include this file
+         and enforce Android's default strict HTTPS certificate verification. -->
+    <base-config cleartextTrafficPermitted="true" />
 </network-security-config>

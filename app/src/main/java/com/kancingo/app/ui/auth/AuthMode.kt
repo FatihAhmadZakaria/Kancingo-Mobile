@@ -9,4 +9,5 @@ enum class AuthBusyAction {
     EMAIL_SUBMIT,
     GOOGLE_SIGN_IN,
     PASSWORD_RESET,
+    BACKEND_SYNC,
 }

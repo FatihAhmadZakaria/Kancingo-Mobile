@@ -20,18 +20,31 @@ sealed interface BackendResult {
         val message: String,
     ) : BackendResult
 
+    data class ServerError(
+        val errorCode: String?,
+        val message: String,
+    ) : BackendResult
+
     data class ServiceUnavailable(
         val errorCode: String?,
+        val message: String,
+    ) : BackendResult
+
+    data class Timeout(
+        val message: String,
+    ) : BackendResult
+
+    data class BackendOffline(
+        val message: String,
+    ) : BackendResult
+
+    data class NetworkError(
         val message: String,
     ) : BackendResult
 
     data class HttpError(
         val statusCode: Int,
         val errorCode: String?,
-        val message: String,
-    ) : BackendResult
-
-    data class NetworkError(
         val message: String,
     ) : BackendResult
 }
