@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Temporary flat-vector Capybara mascot asset (Calm/Neutral placeholder when usage metrics are not connected). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="112dp"
+    android:height="92dp"
+    android:viewportWidth="112"
+    android:viewportHeight="92">
+
+    <!-- Back ear -->
+    <path
+        android:fillColor="#9A7150"
+        android:pathData="M73,26m-5.5,0a5.5,5.5 0,1 1,11 0a5.5,5.5 0,1 1,-11 0"
+        android:strokeWidth="2"
+        android:strokeColor="#664A34" />
+
+    <!-- Seated body -->
+    <path
+        android:fillColor="#A77D59"
+        android:pathData="M24,62C24,44 37,35 55,36C72,37 82,47 82,63C82,74 74,80 61,80H40C29,80 24,73 24,62Z"
+        android:strokeWidth="2.2"
+        android:strokeColor="#664A34"
+        android:strokeLineJoin="round" />
+
+    <!-- Subtle belly highlight -->
+    <path
+        android:fillColor="#B88E6A"
+        android:pathData="M34,64C34,55 43,50 56,50C67,50 74,56 74,64C74,71 68,75 56,75H45C37,75 34,71 34,64Z" />
+
+    <!-- Front paws -->
+    <path
+        android:fillColor="#946C4C"
+        android:pathData="M48,74C48,71 52,69 57,69C62,69 65,71 65,75C65,78 62,80 57,80H52C49,80 48,77 48,74Z"
+        android:strokeWidth="2"
+        android:strokeColor="#664A34" />
+    <path
+        android:fillColor="#946C4C"
+        android:pathData="M32,75C32,72 36,70 40,70C44,70 46,72 46,75C46,78 44,80 40,80H36C33,80 32,78 32,75Z"
+        android:strokeWidth="2"
+        android:strokeColor="#664A34" />
+
+    <!-- Capybara head -->
+    <path
+        android:fillColor="#B78D68"
+        android:pathData="M53,38C53,24 63,18 76,19C86,20 93,26 93,36C93,45 87,51 77,51H66C57,51 53,46 53,38Z"
+        android:strokeWidth="2.2"
+        android:strokeColor="#664A34"
+        android:strokeLineJoin="round" />
+
+    <!-- Front ear -->
+    <path
+        android:fillColor="#A77D59"
+        android:pathData="M61,24m-5.5,0a5.5,5.5 0,1 1,11 0a5.5,5.5 0,1 1,-11 0"
+        android:strokeWidth="2"
+        android:strokeColor="#664A34" />
+
+    <!-- Calm serene eye -->
+    <path
+        android:fillColor="#4E3827"
+        android:pathData="M71,33m-2.2,0a2.2,2.2 0,1 1,4.4 0a2.2,2.2 0,1 1,-4.4 0" />
+
+    <!-- Nose -->
+    <path
+        android:fillColor="#4E3827"
+        android:pathData="M88,36m-3,0a3,2.2 0,1 1,6 0a3,2.2 0,1 1,-6 0" />
+
+    <!-- Gentle calm smile -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M80,43.5C82.5,45.2 85.8,44.8 88,43.2"
+        android:strokeWidth="1.9"
+        android:strokeColor="#664A34"
+        android:strokeLineCap="round" />
+</vector>

@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Separate landscape backdrop asset for the Capybara Mood Hero Card. Easily replaceable. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="200dp"
+    android:height="102dp"
+    android:viewportWidth="360"
+    android:viewportHeight="184">
+
+    <!-- Soft calm sage-mint sky -->
+    <path
+        android:fillColor="#E9F1EC"
+        android:pathData="M0,0H360V184H0Z" />
+
+    <!-- Soft warm sun -->
+    <path
+        android:fillColor="#F1D89F"
+        android:pathData="M276,46m-22,0a22,22 0,1 1,44 0a22,22 0,1 1,-44 0" />
+
+    <!-- Far mountain silhouettes -->
+    <path
+        android:fillColor="#C4D3C8"
+        android:pathData="M-8,136L54,60L106,104L164,46L238,112L286,70L368,128V184H-8Z" />
+
+    <!-- Mid mountain ridge -->
+    <path
+        android:fillColor="#A7BBAE"
+        android:pathData="M-8,144L48,108L116,128L188,82L252,126L318,92L368,136V184H-8Z" />
+
+    <!-- Calm lake water band -->
+    <path
+        android:fillColor="#D4E3DA"
+        android:pathData="M0,136Q96,126 190,140T360,134V184H0Z" />
+
+    <!-- Gentle water shimmer line -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M44,166Q96,162 140,167"
+        android:strokeWidth="1.5"
+        android:strokeColor="#E8F2EC"
+        android:strokeLineCap="round" />
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M242,164Q286,160 326,165"
+        android:strokeWidth="1.5"
+        android:strokeColor="#E8F2EC"
+        android:strokeLineCap="round" />
+
+    <!-- Rolling grassy lakeside hill -->
+    <path
+        android:fillColor="#6B8A77"
+        android:pathData="M0,126C62,116 122,124 188,138C252,150 308,136 360,120V144C306,158 248,170 184,158C116,144 58,140 0,152Z" />
+
+    <!-- Soft mossy bank foreground -->
+    <path
+        android:fillColor="#C6D6CC"
+        android:pathData="M0,150C76,140 132,148 192,160C258,172 312,156 360,142V184H0Z" />
+
+    <!-- Soft grounding shadow ellipse for capybara mascot -->
+    <path
+        android:fillColor="#9BB2A3"
+        android:pathData="M180,154m-42,0a42,8 0,1 1,84 0a42,8 0,1 1,-84 0" />
+</vector>
